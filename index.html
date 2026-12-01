@@ -575,7 +575,7 @@ footer p {
     <div class="hero-tag">// Home Lab Project</div>
     <h1>Built a <span>Custom</span><br>Home Server<br>From the Ground Up</h1>
     <p class="hero-sub">
-      Turned a spare laptop into a self-hosted media, photo, and document server — with a hand-built dashboard, an integrated AI assistant, hardware-accelerated Plex transcoding, and real printer/scanner integration. Every page in the dashboard was written from scratch, no framework, no template.
+      Turned a spare laptop into a self-hosted media, photo, and document server — with a hand-built dashboard, a JARVIS-style AI command center with an autonomous agent, network-wide DNS ad-blocking, self-maintaining containers, hardware-accelerated Plex transcoding, and real printer/scanner integration. Every page was written from scratch, no framework, no template.
     </p>
     <div class="hero-badges">
       <span class="badge badge-blue">Ubuntu 24.04</span>
@@ -586,10 +586,13 @@ footer p {
       <span class="badge badge-red">Plex + Quick Sync</span>
       <span class="badge badge-green">Tailscale VPN</span>
       <span class="badge badge-purple">Groq LLM Voice Assistant</span>
+      <span class="badge badge-yellow">Hermes Agent + Gemini</span>
+      <span class="badge badge-red">Pi-hole DNS</span>
+      <span class="badge badge-blue">Telegram Bot</span>
     </div>
     <div class="hero-stats">
       <div class="stat"><div class="num">9</div><div class="lbl">Dashboard Pages</div></div>
-      <div class="stat"><div class="num">9</div><div class="lbl">Docker Services</div></div>
+      <div class="stat"><div class="num">11</div><div class="lbl">Docker Services</div></div>
       <div class="stat"><div class="num">5600+</div><div class="lbl">Photos Managed</div></div>
       <div class="stat"><div class="num">111</div><div class="lbl">Movies + TV Shows</div></div>
       <div class="stat"><div class="num">710</div><div class="lbl">Songs Streamed</div></div>
@@ -643,7 +646,7 @@ footer p {
         <div class="timeline-date">PHASE 3 — PHOTOS &amp; MEDIA</div>
         <div class="timeline-card">
           <h3>📸 Immich Photo Library + Plex with Hardware Transcoding</h3>
-          <p>Deployed Immich with separate libraries and admin accounts for each family member so photo collections stay independent. Wired Plex into the dashboard's Movies &amp; TV page and fixed hardware-accelerated transcoding by passing the Iris Xe iGPU into the container (device + group_add) — verified live via transcoder session logs instead of just trusting the settings toggle. Built a from-scratch music player streaming a 710-song library alongside a standalone Navidrome instance.</p>
+          <p>Deployed Immich with separate libraries and admin accounts for each family member so photo collections stay independent — later rebuilt as a clean Immich v3 install with the VectorChord database migration, re-importing both libraries as external libraries and repairing date metadata on photos whose dates only lived in their filenames. Wired Plex into the dashboard's Movies &amp; TV page and fixed hardware-accelerated transcoding by passing the Iris Xe iGPU into the container (device + group_add) — verified live via transcoder session logs instead of just trusting the settings toggle. Built a from-scratch music player streaming a 710-song library alongside a standalone Navidrome instance.</p>
           <div class="timeline-tags">
             <span class="tag green">Immich</span>
             <span class="tag green">Plex</span>
@@ -658,7 +661,7 @@ footer p {
         <div class="timeline-date">PHASE 4 — DOCUMENTS, PRINT &amp; SCAN</div>
         <div class="timeline-card">
           <h3>🖨️ Real Printer/Scanner Integration</h3>
-          <p>Built an in-dashboard document manager with thumbnails, previews, move/delete, and folder creation — plus a full Print/Scan page driving a physical Epson WF-2950: flatbed scanning with resolution and color-mode controls via SANE's eSCL backend, direct CUPS printing with automatic Word-to-PDF conversion, live ink-level monitoring, and a phone-camera "scan a document" flow using the native camera app for full-resolution capture.</p>
+          <p>Built an in-dashboard document manager with thumbnails, previews, move/delete, and folder creation — plus a full Print/Scan page driving a physical network printer (originally an Epson WF-2950, since replaced with an HP — the integration was updated to match): flatbed scanning with resolution and color-mode controls via SANE's eSCL backend, direct CUPS printing with automatic Word-to-PDF conversion, live ink-level monitoring, and a phone-camera "scan a document" flow using the native camera app for full-resolution capture.</p>
           <div class="timeline-tags">
             <span class="tag">SANE / eSCL</span>
             <span class="tag">CUPS + IPP</span>
@@ -707,6 +710,78 @@ footer p {
             <span class="tag red">Incident Recovery</span>
             <span class="tag red">tar.gz Backups</span>
             <span class="tag red">Documentation</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot purple"></div>
+        <div class="timeline-date">PHASE 8 — CODE AUDIT &amp; HARDENING</div>
+        <div class="timeline-card">
+          <h3>🔍 Full Security &amp; Bug Audit of the Dashboard</h3>
+          <p>Audited the whole HANK backend and fixed nine bugs, including path-traversal holes in the file APIs, a command-injection risk in PDF thumbnail generation, a broken confirmation flow for container restart/update commands, silent file overwrites on move, and the assistant reporting made-up status data instead of real readings. Also fixed a boot race where Docker started before the 4TB drive mounted, using a systemd <code>RequiresMountsFor</code> drop-in verified with a reboot test.</p>
+          <div class="timeline-tags">
+            <span class="tag purple">Secure Code Review</span>
+            <span class="tag purple">Input Validation</span>
+            <span class="tag purple">systemd</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot green"></div>
+        <div class="timeline-date">PHASE 9 — SELF-MAINTAINING CONTAINERS</div>
+        <div class="timeline-card">
+          <h3>🔄 Update Checks With Chat-Approved Rollouts</h3>
+          <p>Added a daily check that finds containers running stale images and sends one ntfy summary (deduplicated weekly). In chat, HANK lists what's out of date and waits for a yes; it then pulls and recreates each container, checks that each one came back healthy, and reports when everything is done. Stateful services like Immich stay on manual updates on purpose.</p>
+          <div class="timeline-tags">
+            <span class="tag green">Docker</span>
+            <span class="tag green">ntfy</span>
+            <span class="tag green">Human-in-the-Loop</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot purple"></div>
+        <div class="timeline-date">PHASE 10 — HANK 2.0 COMMAND CENTER</div>
+        <div class="timeline-card">
+          <h3>🧠 A JARVIS-Style AI Command Center, Built From Zero</h3>
+          <p>Built HANK 2.0 from the ground up alongside the original dashboard: an orb-centered HUD that works on desktop and phone, driven by a sandboxed Hermes Agent using Gemini Flash-Lite as its brain. Hands-free voice with a "Hank" wake word, streamed Edge-TTS replies, a calendar-aware morning briefing that skips items with nothing new, due-date alerts from Google Calendar, and a Telegram bot for reaching HANK away from home. The Docs screen scans a page from the phone, reads it locally (nothing is sent to the cloud), and files it into the right folder — receipts, pay stubs, W-2s, important documents.</p>
+          <div class="timeline-tags">
+            <span class="tag purple">Hermes Agent</span>
+            <span class="tag purple">Gemini Flash-Lite</span>
+            <span class="tag purple">Wake Word</span>
+            <span class="tag purple">Telegram</span>
+            <span class="tag purple">Local OCR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">PHASE 11 — SUPPORT AGENT</div>
+        <div class="timeline-card">
+          <h3>🛟 A Tech-Support Agent That Learns What to Ask About</h3>
+          <p>Gave HANK a system-health agent that keeps watch on CPU temperature, RAM, disk, container health, and network/Tailscale connectivity, aiming to catch problems before they happen. When something comes up it asks how to handle it, and over time it learns which kinds of issues it can fix on its own (a set of safe, allow-listed actions) and which still need a yes. Riskier fixes, like resetting the network interface, always ask first.</p>
+          <div class="timeline-tags">
+            <span class="tag">Monitoring</span>
+            <span class="tag">Approval-Gated Automation</span>
+            <span class="tag">Tailscale</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot red"></div>
+        <div class="timeline-date">PHASE 12 — NETWORK-WIDE DNS</div>
+        <div class="timeline-card">
+          <h3>🛡️ Pi-hole for Ad and Tracker Blocking</h3>
+          <p>Deployed Pi-hole v6 in its own Docker compose project as a DNS server for the house. Freed port 53 by turning off systemd-resolved's stub listener, moved the admin UI to its own port, and pointed devices like the smart TV at it — their queries now show up in the Pi-hole logs, so telemetry and ad domains are visible and blockable.</p>
+          <div class="timeline-tags">
+            <span class="tag red">Pi-hole v6</span>
+            <span class="tag red">DNS</span>
+            <span class="tag red">systemd-resolved</span>
           </div>
         </div>
       </div>
@@ -787,6 +862,30 @@ footer p {
           <div class="status-pill"><div class="status-dot"></div>READY</div>
         </div>
       </div>
+      <div class="security-card">
+        <div class="security-icon">🚫</div>
+        <div>
+          <h4>Fail2Ban SSH Jail</h4>
+          <p>3 failed attempts within 10 minutes earns a 24-hour ban, with a GeoIP lookup and an ntfy push on every ban. SSH is key-only (ED25519).</p>
+          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
+        </div>
+      </div>
+      <div class="security-card">
+        <div class="security-icon">🛡️</div>
+        <div>
+          <h4>Pi-hole DNS Filtering</h4>
+          <p>Network-wide DNS sinkhole blocks ad and tracker domains and logs what each device on the LAN is phoning home to.</p>
+          <div class="status-pill"><div class="status-dot"></div>ACTIVE</div>
+        </div>
+      </div>
+      <div class="security-card">
+        <div class="security-icon">✋</div>
+        <div>
+          <h4>Approval-Gated Automation</h4>
+          <p>HANK's agents can only take allow-listed actions on their own; container updates and riskier fixes wait for an explicit yes.</p>
+          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
+        </div>
+      </div>
     </div>
 
     <div class="terminal">
@@ -801,9 +900,6 @@ footer p {
         <div><span class="t-success">● homeserver-dashboard.service - Homeserver Dashboard</span></div>
         <div><span class="t-out">   Loaded: loaded (enabled)</span></div>
         <div><span class="t-success">   Active: active (running)</span></div>
-        <br>
-        <div><span class="t-prompt">frank@homeserver:~$ </span><span class="t-cmd">curl -s https://localhost:3002/api/printer/status</span></div>
-        <div><span class="t-out">{"online":true,"state":"idle","levels":{"Black ink":4,"Cyan ink":63,"Magenta ink":63,"Yellow ink":41}}</span></div>
         <br>
         <div><span class="t-prompt">frank@homeserver:~$ </span><span class="t-cmd">tailscale status | grep homeserver</span></div>
         <div><span class="t-success">100.98.50.73   homeserver-1   frank@   linux   -</span></div>
@@ -890,6 +986,36 @@ footer p {
         <div class="tech-name">arp-scan</div>
         <div class="tech-role">Network Discovery</div>
       </div>
+      <div class="tech-card">
+        <div class="tech-icon">🧠</div>
+        <div class="tech-name">Hermes Agent</div>
+        <div class="tech-role">Autonomous Agent Framework</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">✨</div>
+        <div class="tech-name">Gemini Flash-Lite</div>
+        <div class="tech-role">HANK 2.0 Agent Brain</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🛡️</div>
+        <div class="tech-name">Pi-hole</div>
+        <div class="tech-role">Network-Wide DNS Filtering</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">💬</div>
+        <div class="tech-name">Telegram Bot</div>
+        <div class="tech-role">Remote Chat With HANK</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">📅</div>
+        <div class="tech-name">Google Calendar</div>
+        <div class="tech-role">Briefings &amp; Due-Date Alerts</div>
+      </div>
+      <div class="tech-card">
+        <div class="tech-icon">🚫</div>
+        <div class="tech-name">Fail2Ban</div>
+        <div class="tech-role">SSH Intrusion Prevention</div>
+      </div>
     </div>
   </section>
 </div>
@@ -919,12 +1045,17 @@ footer p {
         <div class="arch-box purple">Plex :32400</div>
         <div class="arch-box purple">Immich :2283</div>
         <div class="arch-box purple">Navidrome :4533</div>
+        <div class="arch-box purple">Filebrowser :3003</div>
+        <div class="arch-box purple">Pi-hole DNS :53 / admin :8081</div>
+        <div class="arch-box purple">🧠 HANK 2.0 + Hermes Agent</div>
       </div>
       <div class="arch-row"><div class="arch-arrow">↕</div></div>
       <div class="arch-row">
         <div class="arch-box green">📊 System Monitor</div>
         <div class="arch-box green">📱 ntfy Alerts</div>
         <div class="arch-box green">🗺️ arp-scan</div>
+        <div class="arch-box green">🛟 Support Agent</div>
+        <div class="arch-box green">🔄 Update Checker</div>
       </div>
       <div class="arch-row"><div class="arch-arrow">↕</div></div>
       <div class="arch-row">
