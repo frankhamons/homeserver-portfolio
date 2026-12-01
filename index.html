@@ -175,6 +175,16 @@ footer{color:var(--mist);font-size:.88rem;padding:30px 0 50px}
   .rack::before,.rack::after{display:none}
   .ring-stack span{font-size:.72rem}
 }
+/* projects */
+.project{display:block;text-decoration:none;color:inherit;background:#05100A;border:1px solid var(--line);border-radius:16px;padding:40px 44px;position:relative;overflow:hidden;background-image:repeating-linear-gradient(to bottom,rgba(57,255,138,.04) 0 2px,transparent 2px 4px)}
+.project:hover{border-color:#39FF8A}
+.project .eyebrow{font-family:var(--display);font-weight:600;font-size:.9rem;color:#2BA866;margin-bottom:14px}
+.project h3{font-size:clamp(1.6rem,3.4vw,2.3rem);margin-bottom:14px}
+.project h3 b{color:#39FF8A}
+.project p{color:var(--mist);max-width:62ch;margin-bottom:22px}
+.project .go{font-family:var(--display);font-weight:600;color:#39FF8A}
+.project .locktag{position:absolute;top:28px;right:34px;font-family:var(--display);font-weight:600;font-size:.82rem;color:#FFB000;border:1px solid rgba(255,176,0,.4);border-radius:999px;padding:5px 13px}
+@media (max-width:560px){.project{padding:30px 26px}.project .locktag{position:static;display:inline-block;margin-bottom:16px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
@@ -191,7 +201,7 @@ footer{color:var(--mist);font-size:.88rem;padding:30px 0 50px}
       <a href="#build">Build log</a>
       <a href="#security">Security</a>
       <a href="#specs">Specs</a>
-      <a href="crackerjax.html">CRACKERJAX</a>
+      <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>
@@ -351,6 +361,20 @@ footer{color:var(--mist);font-size:.88rem;padding:30px 0 50px}
         <span><b>Services</b>systemd</span>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Also on the bench</h2>
+    <p class="lede">The home server taught me Linux, Docker and networking. This one is where I'm taking that toward a career.</p>
+    <a class="project" href="crackerjax.html">
+      <span class="locktag">🔒 Tool kept private</span>
+      <div class="eyebrow">// learning project</div>
+      <h3>CRACKERJAX — an AI that teaches me to <b>hack</b>, the right way</h3>
+      <p>A custom mentor that boots into a Kali lab and coaches a beginner through a real security assessment, one step at a time, against only my own machines and consent-based training ranges. A case study in how I'm teaching myself penetration testing.</p>
+      <span class="go">Read the case study →</span>
+    </a>
   </div>
 </section>
 
