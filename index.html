@@ -3,1141 +3,399 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Frank Hamons — HomeServer Project</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<title>Frank Hamons — HomeServer &amp; HANK</title>
+<meta name="description" content="A self-hosted home server built from a spare laptop, with a hand-built dashboard and HANK, a voice AI command center. By Frank Hamons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #080c14;
-  --bg2: #0d1520;
-  --bg3: #111d2e;
-  --accent: #00e5ff;
-  --accent2: #7c3aed;
-  --accent3: #10b981;
-  --text: #e2eaf4;
-  --text2: #7a9bb5;
-  --border: #1a2f4a;
-  --red: #f87171;
-  --yellow: #fbbf24;
+:root{
+  --night:#07143D;      /* page base */
+  --royal:#0B1F5C;      /* raised surfaces */
+  --panel:#12307E;      /* rack units, cards */
+  --line:#2A4A9E;       /* rules and outlines */
+  --red:#FF3B47;        /* signal red: alerts, emphasis */
+  --ice:#E6EEFF;        /* primary text */
+  --mist:#9DB2E6;       /* secondary text */
+  --orb:#6EE7FF;        /* HANK's voice */
+  --ok:#4BE3A0;         /* status lights */
+  --display:'Chakra Petch',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --measure:68ch;
 }
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ice);font:400 1.0625rem/1.65 var(--body);overflow-x:hidden}
+a{color:var(--orb);text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--orb);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,4.4vw,3.2rem);margin-bottom:.4em}
+.lede{color:var(--mist);max-width:var(--measure);font-size:1.125rem;margin-bottom:2.5rem}
+section{padding:110px 0}
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* ---------- top bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(7,20,61,.82);backdrop-filter:blur(10px);border-bottom:1px solid rgba(42,74,158,.6)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.mark{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ice);text-decoration:none;display:flex;align-items:center;gap:10px}
+.mark i{width:12px;height:12px;border-radius:50%;background:var(--orb);box-shadow:0 0 12px var(--orb)}
+.bar nav{display:flex;gap:26px}
+.bar nav a{color:var(--mist);text-decoration:none;font-family:var(--display);font-weight:600;font-size:.95rem}
+.bar nav a:hover{color:var(--ice)}
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Syne', sans-serif;
-  overflow-x: hidden;
+/* ---------- hero ---------- */
+.hero{padding:70px 0 90px;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 72% 45%,rgba(18,48,126,.9),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;position:relative}
+.hero h1{font-size:clamp(2.6rem,5.6vw,4.7rem);margin-bottom:26px}
+.hero h1 .strike{position:relative;white-space:nowrap}
+.hero h1 .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.12em;background:var(--red);transform:rotate(-2deg)}
+.hero p{color:var(--mist);font-size:1.15rem;max-width:34em;margin-bottom:30px}
+.who{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:.98rem;color:var(--mist)}
+.who strong{color:var(--ice)}
+.btn{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;padding:13px 22px;border-radius:999px;text-decoration:none;border:2px solid var(--red);background:var(--red);color:#fff}
+.btn:hover{background:transparent;color:var(--ice)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ice)}
+.btn.ghost:hover{border-color:var(--ice)}
+
+/* the orb */
+.console{display:flex;flex-direction:column;align-items:center;gap:26px}
+.orb{position:relative;width:min(340px,72vw);aspect-ratio:1}
+.orb .core{position:absolute;inset:22%;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#fff 0%,#B8F5FF 14%,var(--orb) 34%,#1C6DD9 66%,#0B1F5C 100%);
+  box-shadow:0 0 60px rgba(110,231,255,.55),0 0 140px rgba(110,231,255,.25);transition:transform .25s ease}
+.orb .ring{position:absolute;border-radius:50%;border:2px solid rgba(110,231,255,.35)}
+.orb .r1{inset:10%;border-style:dashed;animation:spin 38s linear infinite}
+.orb .r2{inset:0;border-color:rgba(110,231,255,.16);border-width:1px}
+.orb .r3{inset:4%;border:3px solid transparent;border-top-color:var(--red);border-right-color:rgba(255,59,71,.35);animation:spin 14s linear infinite reverse}
+.orb.speaking .core{animation:talk .42s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes talk{from{transform:scale(.96)}to{transform:scale(1.05)}}
+
+.chat{width:100%;max-width:470px;background:rgba(11,31,92,.85);border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-height:154px}
+.chat .you{color:var(--mist);font-size:.95rem;margin-bottom:8px}
+.chat .you b{font-family:var(--display);color:var(--ice);margin-right:6px}
+.chat .hank{font-size:1.05rem;min-height:3.3em}
+.chat .hank b{font-family:var(--display);color:var(--orb);margin-right:6px}
+.caret{display:inline-block;width:.5em;height:1.05em;background:var(--orb);vertical-align:-.15em;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.prompts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.prompts button{font:600 .92rem var(--display);color:var(--ice);background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
+.prompts button:hover,.prompts button[aria-pressed="true"]{border-color:var(--orb);color:var(--orb)}
+.note{font-size:.82rem;color:var(--mist);opacity:.8}
+
+/* ---------- numbers strip ---------- */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--royal)}
+.strip .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;padding-top:26px;padding-bottom:26px}
+.strip div{font-size:.95rem;color:var(--mist)}
+.strip strong{display:block;font-family:var(--display);font-size:2rem;color:var(--ice);line-height:1.1}
+
+/* ---------- rack ---------- */
+.rack{border:2px solid var(--line);border-radius:14px;background:linear-gradient(90deg,#0A1A52 0 26px,var(--royal) 26px calc(100% - 26px),#0A1A52 calc(100% - 26px));padding:14px 40px;position:relative}
+.rack::before,.rack::after{content:"";position:absolute;top:14px;bottom:14px;width:6px;background:repeating-linear-gradient(to bottom,var(--line) 0 6px,transparent 6px 22px)}
+.rack::before{left:10px}.rack::after{right:10px}
+.unit{display:grid;grid-template-columns:14px 1.1fr 110px 2fr;gap:18px;align-items:center;background:var(--panel);border:1px solid #1D3F96;border-radius:6px;padding:14px 18px;margin:8px 0}
+.unit .led{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.unit .led.red{background:var(--red);box-shadow:0 0 10px var(--red)}
+.unit h3{font-size:1.12rem}
+.unit .port{font-family:var(--display);color:var(--orb);font-size:.95rem}
+.unit p{color:var(--mist);font-size:.97rem}
+.unit.hank{background:linear-gradient(90deg,#173C9A,var(--panel));border-color:var(--orb)}
+.rack-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;color:var(--mist);font-size:.92rem}
+
+/* ---------- build log ---------- */
+.log{list-style:none;counter-reset:phase;max-width:960px}
+.log li{display:grid;grid-template-columns:120px 1fr;gap:28px;padding:30px 0;border-top:1px solid var(--line)}
+.log li:last-child{border-bottom:1px solid var(--line)}
+.log .num{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:.9;color:transparent;-webkit-text-stroke:1.5px var(--line)}
+.log li.big .num{-webkit-text-stroke:0;color:var(--red)}
+.log h3{font-size:1.45rem;margin-bottom:8px}
+.log p{color:var(--mist);max-width:var(--measure)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tags span{font-size:.82rem;color:var(--ice);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
+
+/* incident callout */
+.incident{margin:70px 0 0;display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:start;background:var(--royal);border-left:6px solid var(--red);border-radius:0 16px 16px 0;padding:36px 40px}
+.incident .zero{font-family:var(--display);font-weight:700;font-size:clamp(4rem,9vw,7rem);line-height:.8;color:var(--red)}
+.incident .zero small{display:block;font-size:1rem;color:var(--mist);margin-top:12px;font-weight:600}
+.incident h3{font-size:1.6rem;margin-bottom:10px}
+.incident p{color:var(--mist);max-width:var(--measure)}
+
+/* ---------- defense layers ---------- */
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.ring-stack{position:relative;aspect-ratio:1;max-width:500px;width:100%;margin:0 auto}
+.ring-stack div{position:absolute;border-radius:50%;border:2px solid var(--line);display:flex;justify-content:center}
+.ring-stack span{font-family:var(--display);font-weight:600;font-size:.88rem;background:var(--night);padding:0 8px;margin-top:-.75em;height:1.5em;color:var(--mist);white-space:nowrap}
+.ring-stack .l1{inset:0;border-style:dashed;border-color:var(--red)}
+.ring-stack .l1 span{color:var(--red)}
+.ring-stack .l2{inset:9%}
+.ring-stack .l3{inset:18%}
+.ring-stack .l4{inset:27%}
+.ring-stack .l5{inset:36%;border-color:var(--orb)}
+.ring-stack .l5 span{color:var(--orb)}
+.ring-stack .heart{inset:43%;border:none;background:radial-gradient(circle,#2054C8,var(--panel));align-items:center;text-align:center;font-family:var(--display);font-weight:700;font-size:.95rem;line-height:1.15}
+.defenses{list-style:none}
+.defenses li{padding:16px 0;border-bottom:1px solid var(--line)}
+.defenses li:first-child{padding-top:0}
+.defenses h3{font-size:1.15rem;margin-bottom:4px}
+.defenses p{color:var(--mist);font-size:.98rem}
+
+/* ---------- spec sheet ---------- */
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.tag-card{align-self:start;background:var(--ice);color:var(--night);border-radius:12px;padding:28px 30px;position:relative}
+.tag-card::before{content:"";position:absolute;top:18px;right:22px;width:18px;height:18px;border-radius:50%;background:var(--night)}
+.tag-card h3{font-size:1.4rem;margin-bottom:16px;border-bottom:3px solid var(--night);padding-bottom:10px}
+.tag-card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;font-size:.98rem}
+.tag-card dt{font-weight:700}
+.stack-list{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.stack-list span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:.95rem}
+.stack-list span b{font-family:var(--display);font-weight:600;color:var(--orb);margin-right:6px}
+
+/* ---------- contact ---------- */
+.contact{text-align:left;border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(2.4rem,6vw,4.4rem);max-width:14em}
+.contact .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+footer{color:var(--mist);font-size:.88rem;padding:30px 0 50px}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero .wrap,.layers,.specs{grid-template-columns:1fr}
+  .console{order:-1}
+  .unit{grid-template-columns:14px 1fr auto;}
+  .unit p{grid-column:2 / -1}
+  .log li{grid-template-columns:1fr;gap:6px}
+  .log .num{font-size:2.4rem}
+  .incident{grid-template-columns:1fr;padding:28px}
+  .bar nav{display:none}
+  section{padding:80px 0}
 }
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
-  pointer-events: none;
-  z-index: 0;
+@media (max-width:520px){
+  .rack{padding:10px 26px}
+  .rack::before,.rack::after{display:none}
+  .ring-stack span{font-size:.72rem}
 }
-
-body::after {
-  content: '';
-  position: fixed;
-  top: -200px;
-  left: -200px;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.container { max-width: 1100px; margin: 0 auto; padding: 0 30px; position: relative; z-index: 1; }
-
-.hero {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 80px 0 60px;
-  position: relative;
-}
-
-.hero-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  color: var(--accent);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 0.2s forwards;
-}
-
-.hero h1 {
-  font-size: clamp(2.5rem, 6vw, 5rem);
-  font-weight: 800;
-  line-height: 1.05;
-  margin-bottom: 20px;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 0.4s forwards;
-}
-
-.hero h1 span { color: var(--accent); }
-
-.hero-sub {
-  font-size: 1.15rem;
-  color: var(--text2);
-  max-width: 620px;
-  line-height: 1.7;
-  margin-bottom: 40px;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 0.6s forwards;
-}
-
-.hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 50px;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 0.8s forwards;
-}
-
-.badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  padding: 5px 12px;
-  border-radius: 4px;
-  border: 1px solid;
-  letter-spacing: 1px;
-}
-
-.badge-blue { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,0.05); }
-.badge-purple { border-color: var(--accent2); color: #a78bfa; background: rgba(124,58,237,0.05); }
-.badge-green { border-color: var(--accent3); color: var(--accent3); background: rgba(16,185,129,0.05); }
-.badge-red { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.05); }
-.badge-yellow { border-color: var(--yellow); color: var(--yellow); background: rgba(251,191,36,0.05); }
-
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  opacity: 0;
-  animation: fadeUp 0.6s ease 1s forwards;
-}
-
-.stat {
-  background: var(--bg2);
-  padding: 20px;
-  text-align: center;
-}
-
-.stat .num {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.stat .lbl {
-  font-size: 0.72rem;
-  color: var(--text2);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 4px;
-}
-
-section { padding: 80px 0; }
-
-.section-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
-  color: var(--accent);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-
-.section-title {
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  font-weight: 800;
-  margin-bottom: 50px;
-  line-height: 1.1;
-}
-
-.timeline { position: relative; }
-
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 20px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
-}
-
-.timeline-item {
-  padding-left: 60px;
-  padding-bottom: 50px;
-  position: relative;
-  opacity: 0;
-  transform: translateX(-20px);
-  transition: all 0.5s ease;
-}
-
-.timeline-item.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.timeline-dot {
-  position: absolute;
-  left: 12px;
-  top: 6px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 3px solid var(--bg);
-  box-shadow: 0 0 12px var(--accent);
-}
-
-.timeline-dot.purple { background: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
-.timeline-dot.green { background: var(--accent3); box-shadow: 0 0 12px var(--accent3); }
-.timeline-dot.red { background: var(--red); box-shadow: 0 0 12px var(--red); }
-
-.timeline-date {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  color: var(--text2);
-  margin-bottom: 8px;
-  letter-spacing: 1px;
-}
-
-.timeline-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  transition: border-color 0.3s;
-}
-
-.timeline-card:hover { border-color: rgba(0,229,255,0.3); }
-
-.timeline-card h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
-.timeline-card p {
-  color: var(--text2);
-  font-size: 0.9rem;
-  line-height: 1.7;
-  margin-bottom: 14px;
-}
-
-.timeline-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  padding: 3px 8px;
-  border-radius: 3px;
-  background: rgba(0,229,255,0.08);
-  color: var(--accent);
-  border: 1px solid rgba(0,229,255,0.15);
-}
-
-.tag.purple { background: rgba(124,58,237,0.08); color: #a78bfa; border-color: rgba(124,58,237,0.2); }
-.tag.green { background: rgba(16,185,129,0.08); color: var(--accent3); border-color: rgba(16,185,129,0.2); }
-.tag.red { background: rgba(248,113,113,0.08); color: var(--red); border-color: rgba(248,113,113,0.2); }
-
-.tech-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 15px;
-}
-
-.tech-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 20px;
-  transition: all 0.3s;
-  cursor: default;
-}
-
-.tech-card:hover {
-  border-color: rgba(0,229,255,0.3);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
-}
-
-.tech-icon { font-size: 1.8rem; margin-bottom: 10px; }
-.tech-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-.tech-role { font-size: 0.78rem; color: var(--text2); }
-
-.security-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 15px;
-  margin-bottom: 40px;
-}
-
-.security-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 22px;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  transition: border-color 0.3s;
-}
-
-.security-card:hover { border-color: rgba(16,185,129,0.3); }
-
-.security-icon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-}
-
-.security-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 5px; }
-.security-card p { font-size: 0.8rem; color: var(--text2); line-height: 1.5; }
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
-  padding: 3px 8px;
-  border-radius: 20px;
-  background: rgba(16,185,129,0.1);
-  color: var(--accent3);
-  border: 1px solid rgba(16,185,129,0.2);
-  margin-top: 6px;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent3);
-  animation: pulse 2s infinite;
-}
-
-.terminal {
-  background: #050a0f;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 30px 0;
-}
-
-.terminal-bar {
-  background: var(--bg3);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
-.td-red { background: #ff5f57; }
-.td-yellow { background: #ffbd2e; }
-.td-green { background: #28ca41; }
-
-.terminal-title {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  color: var(--text2);
-  margin-left: 8px;
-}
-
-.terminal-body {
-  padding: 20px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
-  line-height: 1.8;
-}
-
-.t-prompt { color: var(--accent3); }
-.t-cmd { color: var(--text); }
-.t-out { color: var(--text2); }
-.t-success { color: var(--accent3); }
-.t-warn { color: var(--yellow); }
-.t-info { color: var(--accent); }
-
-.arch-diagram {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 30px;
-  text-align: center;
-}
-
-.arch-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 10px 0;
-}
-
-.arch-box {
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 0.8rem;
-  font-family: 'JetBrains Mono', monospace;
-}
-
-.arch-box.accent { border-color: var(--accent); color: var(--accent); }
-.arch-box.purple { border-color: var(--accent2); color: #a78bfa; }
-.arch-box.green { border-color: var(--accent3); color: var(--accent3); }
-
-.arch-arrow { color: var(--text2); font-size: 1.2rem; }
-
-.contact-section {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 50px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.contact-section::before {
-  content: '';
-  position: absolute;
-  top: -100px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.contact-section h2 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
-.contact-section p { color: var(--text2); margin-bottom: 30px; font-size: 0.95rem; }
-
-.contact-links {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.contact-link {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
-  padding: 12px 24px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.3s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.contact-link.primary {
-  background: var(--accent);
-  color: var(--bg);
-  font-weight: 700;
-}
-
-.contact-link.primary:hover { opacity: 0.85; transform: translateY(-2px); }
-
-.contact-link.secondary {
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-
-.contact-link.secondary:hover { border-color: var(--accent); color: var(--accent); }
-
-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  padding: 16px 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(8,12,20,0.85);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(26,47,74,0.5);
-}
-
-.nav-logo {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.nav-links {
-  display: flex;
-  gap: 24px;
-  list-style: none;
-}
-
-.nav-links a {
-  font-size: 0.8rem;
-  color: var(--text2);
-  text-decoration: none;
-  transition: color 0.2s;
-  letter-spacing: 0.5px;
-}
-
-.nav-links a:hover { color: var(--accent); }
-
-footer {
-  border-top: 1px solid var(--border);
-  padding: 30px 0;
-  text-align: center;
-}
-
-footer p {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  color: var(--text2);
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
-.divider {
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--border), transparent);
-  margin: 0;
-}
-
-.highlight-box {
-  background: linear-gradient(135deg, rgba(0,229,255,0.05), rgba(124,58,237,0.05));
-  border: 1px solid rgba(0,229,255,0.15);
-  border-radius: 12px;
-  padding: 24px;
-  margin: 30px 0;
-}
-
-.highlight-box h4 { color: var(--accent); margin-bottom: 8px; font-size: 0.9rem; }
-.highlight-box p { color: var(--text2); font-size: 0.85rem; line-height: 1.7; }
-
-@media (max-width: 600px) {
-  .hero-stats { grid-template-columns: repeat(2, 1fr); }
-  nav .nav-links { display: none; }
-  .contact-section { padding: 30px 20px; }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-logo">frank@homeserver:~$</div>
-  <ul class="nav-links">
-    <li><a href="#build">Build</a></li>
-    <li><a href="#security">Monitoring</a></li>
-    <li><a href="#stack">Stack</a></li>
-    <li><a href="#architecture">Architecture</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<div class="container">
-  <section class="hero">
-    <div class="hero-tag">// Home Lab Project</div>
-    <h1>Built a <span>Custom</span><br>Home Server<br>From the Ground Up</h1>
-    <p class="hero-sub">
-      Turned a spare laptop into a self-hosted media, photo, and document server — with a hand-built dashboard, a JARVIS-style AI command center with an autonomous agent, network-wide DNS ad-blocking, self-maintaining containers, hardware-accelerated Plex transcoding, and real printer/scanner integration. Every page was written from scratch, no framework, no template.
-    </p>
-    <div class="hero-badges">
-      <span class="badge badge-blue">Ubuntu 24.04</span>
-      <span class="badge badge-purple">Node.js + Express</span>
-      <span class="badge badge-green">Vanilla JS Frontend</span>
-      <span class="badge badge-blue">Docker</span>
-      <span class="badge badge-yellow">Immich Photo Library</span>
-      <span class="badge badge-red">Plex + Quick Sync</span>
-      <span class="badge badge-green">Tailscale VPN</span>
-      <span class="badge badge-purple">Groq LLM Voice Assistant</span>
-      <span class="badge badge-yellow">Hermes Agent + Gemini</span>
-      <span class="badge badge-red">Pi-hole DNS</span>
-      <span class="badge badge-blue">Telegram Bot</span>
-    </div>
-    <div class="hero-stats">
-      <div class="stat"><div class="num">9</div><div class="lbl">Dashboard Pages</div></div>
-      <div class="stat"><div class="num">11</div><div class="lbl">Docker Services</div></div>
-      <div class="stat"><div class="num">5600+</div><div class="lbl">Photos Managed</div></div>
-      <div class="stat"><div class="num">111</div><div class="lbl">Movies + TV Shows</div></div>
-      <div class="stat"><div class="num">710</div><div class="lbl">Songs Streamed</div></div>
-      <div class="stat"><div class="num">4TB</div><div class="lbl">Storage Capacity</div></div>
-    </div>
-  </section>
-</div>
-
-<div class="divider"></div>
-
-<div class="container" id="build">
-  <section>
-    <div class="section-label">// Project Timeline</div>
-    <h2 class="section-title">How It Was Built</h2>
-
-    <div class="timeline">
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">PHASE 1 — FOUNDATION</div>
-        <div class="timeline-card">
-          <h3>🖥️ Ubuntu Server Setup on Repurposed Hardware</h3>
-          <p>Wiped a consumer laptop (Intel i7-1255U, 16GB RAM, Iris Xe integrated graphics) down to a clean Ubuntu 24.04 install, freeing ~290GB by stripping the desktop environment, snap packages, and old backups. Installed Docker CE fresh from the official repo, mounted a 4TB Seagate expansion drive with fstab/udev automount, and set up Tailscale for remote access without exposing anything to the public internet.</p>
-          <div class="timeline-tags">
-            <span class="tag">Ubuntu 24.04</span>
-            <span class="tag">Docker CE</span>
-            <span class="tag">Tailscale</span>
-            <span class="tag">exFAT + udev</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot purple"></div>
-        <div class="timeline-date">PHASE 2 — CUSTOM DASHBOARD</div>
-        <div class="timeline-card">
-          <h3>🏠 HANK Dashboard — Built From Scratch</h3>
-          <p>Built the entire dashboard by hand: a Node.js/Express backend that talks directly to the Linux system for live stats, and a hand-written HTML/CSS/JS frontend with no framework — every page, modal, and animation coded from zero. Runs as a systemd service, served over HTTPS using a Tailscale-issued certificate.</p>
-          <div class="timeline-tags">
-            <span class="tag purple">Node.js</span>
-            <span class="tag purple">Express</span>
-            <span class="tag purple">Vanilla JS/HTML/CSS</span>
-            <span class="tag purple">systemd</span>
-            <span class="tag purple">HTTPS</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot green"></div>
-        <div class="timeline-date">PHASE 3 — PHOTOS &amp; MEDIA</div>
-        <div class="timeline-card">
-          <h3>📸 Immich Photo Library + Plex with Hardware Transcoding</h3>
-          <p>Deployed Immich with separate libraries and admin accounts for each family member so photo collections stay independent — later rebuilt as a clean Immich v3 install with the VectorChord database migration, re-importing both libraries as external libraries and repairing date metadata on photos whose dates only lived in their filenames. Wired Plex into the dashboard's Movies &amp; TV page and fixed hardware-accelerated transcoding by passing the Iris Xe iGPU into the container (device + group_add) — verified live via transcoder session logs instead of just trusting the settings toggle. Built a from-scratch music player streaming a 710-song library alongside a standalone Navidrome instance.</p>
-          <div class="timeline-tags">
-            <span class="tag green">Immich</span>
-            <span class="tag green">Plex</span>
-            <span class="tag green">Intel Quick Sync</span>
-            <span class="tag green">Navidrome</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">PHASE 4 — DOCUMENTS, PRINT &amp; SCAN</div>
-        <div class="timeline-card">
-          <h3>🖨️ Real Printer/Scanner Integration</h3>
-          <p>Built an in-dashboard document manager with thumbnails, previews, move/delete, and folder creation — plus a full Print/Scan page driving a physical network printer (originally an Epson WF-2950, since replaced with an HP — the integration was updated to match): flatbed scanning with resolution and color-mode controls via SANE's eSCL backend, direct CUPS printing with automatic Word-to-PDF conversion, live ink-level monitoring, and a phone-camera "scan a document" flow using the native camera app for full-resolution capture.</p>
-          <div class="timeline-tags">
-            <span class="tag">SANE / eSCL</span>
-            <span class="tag">CUPS + IPP</span>
-            <span class="tag">ImageMagick</span>
-            <span class="tag">Ghostscript</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot purple"></div>
-        <div class="timeline-date">PHASE 5 — HANK, THE AI ASSISTANT</div>
-        <div class="timeline-card">
-          <h3>🎙️ Voice + Chat Assistant Built Into the Dashboard</h3>
-          <p>Integrated an AI assistant (HANK) powered by Groq's Llama 3.3 70B, streaming responses sentence-by-sentence for low-latency replies. Voice synthesis runs through a self-hosted Edge-TTS container with an indexed audio-slot queue guaranteeing in-order playback — including working microphone input on mobile browsers.</p>
-          <div class="timeline-tags">
-            <span class="tag purple">Groq / Llama 3.3</span>
-            <span class="tag purple">Edge-TTS</span>
-            <span class="tag purple">Web Speech API</span>
-            <span class="tag purple">FastAPI</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot green"></div>
-        <div class="timeline-date">PHASE 6 — MONITORING</div>
-        <div class="timeline-card">
-          <h3>📊 System Monitoring &amp; Network Visibility</h3>
-          <p>Added a background monitor that watches CPU temperature (tiered alerts at 85°C/90°C/95°C), RAM, disk usage, and container uptime — pushing instant phone notifications via a self-hosted ntfy instance. Built a live network device scanner using arp-scan, showing every device on the LAN with editable custom names, and a security panel that tracks failed SSH attempts from auth.log.</p>
-          <div class="timeline-tags">
-            <span class="tag green">ntfy</span>
-            <span class="tag green">arp-scan</span>
-            <span class="tag green">systeminformation</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot red"></div>
-        <div class="timeline-date">PHASE 7 — DISASTER RECOVERY</div>
-        <div class="timeline-card">
-          <h3>🛠️ Recovered From a Full Frontend Wipe</h3>
-          <p>A Python encoding bug during a file write truncated the entire dashboard frontend to zero bytes. Rebuilt it from scratch using recovered code fragments and reference screenshots, then — having learned that lesson — built a proper disaster-recovery process: a full versioned tar.gz backup of every service config, the systemd unit, and sudoers rules, plus a generated PDF reference of the complete codebase for quick lookup without needing to SSH in.</p>
-          <div class="timeline-tags">
-            <span class="tag red">Incident Recovery</span>
-            <span class="tag red">tar.gz Backups</span>
-            <span class="tag red">Documentation</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot purple"></div>
-        <div class="timeline-date">PHASE 8 — CODE AUDIT &amp; HARDENING</div>
-        <div class="timeline-card">
-          <h3>🔍 Full Security &amp; Bug Audit of the Dashboard</h3>
-          <p>Audited the whole HANK backend and fixed nine bugs, including path-traversal holes in the file APIs, a command-injection risk in PDF thumbnail generation, a broken confirmation flow for container restart/update commands, silent file overwrites on move, and the assistant reporting made-up status data instead of real readings. Also fixed a boot race where Docker started before the 4TB drive mounted, using a systemd <code>RequiresMountsFor</code> drop-in verified with a reboot test.</p>
-          <div class="timeline-tags">
-            <span class="tag purple">Secure Code Review</span>
-            <span class="tag purple">Input Validation</span>
-            <span class="tag purple">systemd</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot green"></div>
-        <div class="timeline-date">PHASE 9 — SELF-MAINTAINING CONTAINERS</div>
-        <div class="timeline-card">
-          <h3>🔄 Update Checks With Chat-Approved Rollouts</h3>
-          <p>Added a daily check that finds containers running stale images and sends one ntfy summary (deduplicated weekly). In chat, HANK lists what's out of date and waits for a yes; it then pulls and recreates each container, checks that each one came back healthy, and reports when everything is done. Stateful services like Immich stay on manual updates on purpose.</p>
-          <div class="timeline-tags">
-            <span class="tag green">Docker</span>
-            <span class="tag green">ntfy</span>
-            <span class="tag green">Human-in-the-Loop</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot purple"></div>
-        <div class="timeline-date">PHASE 10 — HANK 2.0 COMMAND CENTER</div>
-        <div class="timeline-card">
-          <h3>🧠 A JARVIS-Style AI Command Center, Built From Zero</h3>
-          <p>Built HANK 2.0 from the ground up alongside the original dashboard: an orb-centered HUD that works on desktop and phone, driven by a sandboxed Hermes Agent using Gemini Flash-Lite as its brain. Hands-free voice with a "Hank" wake word, streamed Edge-TTS replies, a calendar-aware morning briefing that skips items with nothing new, due-date alerts from Google Calendar, and a Telegram bot for reaching HANK away from home. The Docs screen scans a page from the phone, reads it locally (nothing is sent to the cloud), and files it into the right folder — receipts, pay stubs, W-2s, important documents.</p>
-          <div class="timeline-tags">
-            <span class="tag purple">Hermes Agent</span>
-            <span class="tag purple">Gemini Flash-Lite</span>
-            <span class="tag purple">Wake Word</span>
-            <span class="tag purple">Telegram</span>
-            <span class="tag purple">Local OCR</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot"></div>
-        <div class="timeline-date">PHASE 11 — SUPPORT AGENT</div>
-        <div class="timeline-card">
-          <h3>🛟 A Tech-Support Agent That Learns What to Ask About</h3>
-          <p>Gave HANK a system-health agent that keeps watch on CPU temperature, RAM, disk, container health, and network/Tailscale connectivity, aiming to catch problems before they happen. When something comes up it asks how to handle it, and over time it learns which kinds of issues it can fix on its own (a set of safe, allow-listed actions) and which still need a yes. Riskier fixes, like resetting the network interface, always ask first.</p>
-          <div class="timeline-tags">
-            <span class="tag">Monitoring</span>
-            <span class="tag">Approval-Gated Automation</span>
-            <span class="tag">Tailscale</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="timeline-item">
-        <div class="timeline-dot red"></div>
-        <div class="timeline-date">PHASE 12 — NETWORK-WIDE DNS</div>
-        <div class="timeline-card">
-          <h3>🛡️ Pi-hole for Ad and Tracker Blocking</h3>
-          <p>Deployed Pi-hole v6 in its own Docker compose project as a DNS server for the house. Freed port 53 by turning off systemd-resolved's stub listener, moved the admin UI to its own port, and pointed devices like the smart TV at it — their queries now show up in the Pi-hole logs, so telemetry and ad domains are visible and blockable.</p>
-          <div class="timeline-tags">
-            <span class="tag red">Pi-hole v6</span>
-            <span class="tag red">DNS</span>
-            <span class="tag red">systemd-resolved</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-</div>
-
-<div class="divider"></div>
-
-<div class="container" id="security">
-  <section>
-    <div class="section-label">// Monitoring &amp; Access Control</div>
-    <h2 class="section-title">Security &amp; Monitoring</h2>
-
-    <div class="security-grid">
-      <div class="security-card">
-        <div class="security-icon">🌐</div>
-        <div>
-          <h4>Tailscale Zero-Config VPN</h4>
-          <p>The dashboard is reachable over HTTPS through Tailscale's encrypted mesh network — no port-forwarding, no public-facing admin surface.</p>
-          <div class="status-pill"><div class="status-dot"></div>CONNECTED</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">📈</div>
-        <div>
-          <h4>Failed-Login Monitoring</h4>
-          <p>Parses auth.log in real time for failed SSH attempts, surfaced live in the dashboard's Security Monitor panel.</p>
-          <div class="status-pill"><div class="status-dot"></div>MONITORING</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">📱</div>
-        <div>
-          <h4>Tiered Push Alerts</h4>
-          <p>Self-hosted ntfy sends instant phone notifications for CPU temperature thresholds, high RAM/disk usage, and container downtime.</p>
-          <div class="status-pill"><div class="status-dot"></div>ACTIVE</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">🔒</div>
-        <div>
-          <h4>HTTPS Everywhere</h4>
-          <p>The dashboard is served exclusively over HTTPS using a certificate issued through Tailscale — never plain HTTP.</p>
-          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">🗺️</div>
-        <div>
-          <h4>Network Device Scanner</h4>
-          <p>Live arp-scan of the LAN shows every connected device by IP and MAC, with editable custom names so nothing is a mystery.</p>
-          <div class="status-pill"><div class="status-dot"></div>LIVE</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">📂</div>
-        <div>
-          <h4>Path Traversal Protection</h4>
-          <p>Every file-serving API — Documents, Files, Photos — validates that resolved paths stay within their allowed root before touching disk.</p>
-          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">🔧</div>
-        <div>
-          <h4>Scoped Sudo Permissions</h4>
-          <p>Network scanning runs through a narrowly-scoped sudoers rule for arp-scan only — not a broadly privileged process.</p>
-          <div class="status-pill"><div class="status-dot"></div>HARDENED</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">💾</div>
-        <div>
-          <h4>Full Disaster Recovery Backups</h4>
-          <p>Versioned tar.gz archives of every service config, the systemd unit, and sudoers rules — built after a real data-loss incident.</p>
-          <div class="status-pill"><div class="status-dot"></div>READY</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">🚫</div>
-        <div>
-          <h4>Fail2Ban SSH Jail</h4>
-          <p>3 failed attempts within 10 minutes earns a 24-hour ban, with a GeoIP lookup and an ntfy push on every ban. SSH is key-only (ED25519).</p>
-          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">🛡️</div>
-        <div>
-          <h4>Pi-hole DNS Filtering</h4>
-          <p>Network-wide DNS sinkhole blocks ad and tracker domains and logs what each device on the LAN is phoning home to.</p>
-          <div class="status-pill"><div class="status-dot"></div>ACTIVE</div>
-        </div>
-      </div>
-      <div class="security-card">
-        <div class="security-icon">✋</div>
-        <div>
-          <h4>Approval-Gated Automation</h4>
-          <p>HANK's agents can only take allow-listed actions on their own; container updates and riskier fixes wait for an explicit yes.</p>
-          <div class="status-pill"><div class="status-dot"></div>ENFORCED</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="terminal">
-      <div class="terminal-bar">
-        <div class="terminal-dot td-red"></div>
-        <div class="terminal-dot td-yellow"></div>
-        <div class="terminal-dot td-green"></div>
-        <span class="terminal-title">frank@homeserver — system check</span>
-      </div>
-      <div class="terminal-body">
-        <div><span class="t-prompt">frank@homeserver:~$ </span><span class="t-cmd">systemctl status homeserver-dashboard --no-pager</span></div>
-        <div><span class="t-success">● homeserver-dashboard.service - Homeserver Dashboard</span></div>
-        <div><span class="t-out">   Loaded: loaded (enabled)</span></div>
-        <div><span class="t-success">   Active: active (running)</span></div>
-        <br>
-        <div><span class="t-prompt">frank@homeserver:~$ </span><span class="t-cmd">tailscale status | grep homeserver</span></div>
-        <div><span class="t-success">100.98.50.73   homeserver-1   frank@   linux   -</span></div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<div class="divider"></div>
-
-<div class="container" id="stack">
-  <section>
-    <div class="section-label">// Technologies Used</div>
-    <h2 class="section-title">Tech Stack</h2>
-
-    <div class="tech-grid">
-      <div class="tech-card">
-        <div class="tech-icon">🐧</div>
-        <div class="tech-name">Ubuntu 24.04</div>
-        <div class="tech-role">Operating System</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">⚙️</div>
-        <div class="tech-name">Node.js + Express</div>
-        <div class="tech-role">Backend API</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">📄</div>
-        <div class="tech-name">Vanilla HTML/CSS/JS</div>
-        <div class="tech-role">Frontend, no framework</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🐋</div>
-        <div class="tech-name">Docker</div>
-        <div class="tech-role">Service Containerization</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">📸</div>
-        <div class="tech-name">Immich</div>
-        <div class="tech-role">Photo Library Management</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">📺</div>
-        <div class="tech-name">Plex + Quick Sync</div>
-        <div class="tech-role">Hardware-Accelerated Streaming</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🎵</div>
-        <div class="tech-name">Navidrome</div>
-        <div class="tech-role">Music Streaming</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🤖</div>
-        <div class="tech-name">Groq / Llama 3.3</div>
-        <div class="tech-role">AI Assistant Backend</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🗣️</div>
-        <div class="tech-name">Edge-TTS</div>
-        <div class="tech-role">Voice Synthesis</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🌐</div>
-        <div class="tech-name">Tailscale</div>
-        <div class="tech-role">Zero-Config VPN</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🖨️</div>
-        <div class="tech-name">CUPS + SANE</div>
-        <div class="tech-role">Printing &amp; Scanning</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">📱</div>
-        <div class="tech-name">ntfy</div>
-        <div class="tech-role">Push Notifications</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🗂️</div>
-        <div class="tech-name">systemd</div>
-        <div class="tech-role">Service Management</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🔍</div>
-        <div class="tech-name">arp-scan</div>
-        <div class="tech-role">Network Discovery</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🧠</div>
-        <div class="tech-name">Hermes Agent</div>
-        <div class="tech-role">Autonomous Agent Framework</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">✨</div>
-        <div class="tech-name">Gemini Flash-Lite</div>
-        <div class="tech-role">HANK 2.0 Agent Brain</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🛡️</div>
-        <div class="tech-name">Pi-hole</div>
-        <div class="tech-role">Network-Wide DNS Filtering</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">💬</div>
-        <div class="tech-name">Telegram Bot</div>
-        <div class="tech-role">Remote Chat With HANK</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">📅</div>
-        <div class="tech-name">Google Calendar</div>
-        <div class="tech-role">Briefings &amp; Due-Date Alerts</div>
-      </div>
-      <div class="tech-card">
-        <div class="tech-icon">🚫</div>
-        <div class="tech-name">Fail2Ban</div>
-        <div class="tech-role">SSH Intrusion Prevention</div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<div class="divider"></div>
-
-<div class="container" id="architecture">
-  <section>
-    <div class="section-label">// System Design</div>
-    <h2 class="section-title">Architecture</h2>
-
-    <div class="arch-diagram">
-      <div style="font-size:0.75rem;color:var(--text2);font-family:'JetBrains Mono',monospace;margin-bottom:20px;">NETWORK TOPOLOGY</div>
-
-      <div class="arch-row">
-        <div class="arch-box">📱 Phone</div>
-        <div class="arch-box">💻 Desktop</div>
-        <div class="arch-box">📺 Roku / Smart TV</div>
-      </div>
-      <div class="arch-row"><div class="arch-arrow">↕ Tailscale VPN &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↕ LAN</div></div>
-      <div class="arch-row">
-        <div class="arch-box accent">🏠 homeserver — 192.168.1.130 / 100.98.50.73</div>
-      </div>
-      <div class="arch-row"><div class="arch-arrow">↕</div></div>
-      <div class="arch-row">
-        <div class="arch-box purple">HANK Dashboard :3002 (HTTPS)</div>
-        <div class="arch-box purple">Plex :32400</div>
-        <div class="arch-box purple">Immich :2283</div>
-        <div class="arch-box purple">Navidrome :4533</div>
-        <div class="arch-box purple">Filebrowser :3003</div>
-        <div class="arch-box purple">Pi-hole DNS :53 / admin :8081</div>
-        <div class="arch-box purple">🧠 HANK 2.0 + Hermes Agent</div>
-      </div>
-      <div class="arch-row"><div class="arch-arrow">↕</div></div>
-      <div class="arch-row">
-        <div class="arch-box green">📊 System Monitor</div>
-        <div class="arch-box green">📱 ntfy Alerts</div>
-        <div class="arch-box green">🗺️ arp-scan</div>
-        <div class="arch-box green">🛟 Support Agent</div>
-        <div class="arch-box green">🔄 Update Checker</div>
-      </div>
-      <div class="arch-row"><div class="arch-arrow">↕</div></div>
-      <div class="arch-row">
-        <div class="arch-box">💾 512GB NVMe (System)</div>
-        <div class="arch-box">💽 4TB Seagate Expansion (Media/Docs)</div>
-      </div>
-    </div>
-
-    <div class="highlight-box">
-      <h4>🔐 No Public Attack Surface</h4>
-      <p>The dashboard has no public-facing port at all — it's only reachable through Tailscale's encrypted mesh network, over HTTPS. There's nothing for an internet scanner to find because there's nothing exposed to find.</p>
-    </div>
-  </section>
-</div>
-
-<div class="divider"></div>
-
-<div class="container" id="contact">
-  <section>
-    <div class="contact-section">
-      <div class="section-label" style="justify-content:center;display:flex">// Get In Touch</div>
-      <h2>Frank Hamons</h2>
-      <p>Home Lab Builder · Self-Hosting Enthusiast<br>Marysville, California</p>
-      <div class="contact-links">
-        <a href="mailto:Hamons8@hotmail.com" class="contact-link primary">✉ Hamons8@hotmail.com</a>
-      </div>
-    </div>
-  </section>
-</div>
-
-<footer>
-  <div class="container">
-    <p>Built by Frank Hamons · HomeServer Project 2026 · Ubuntu 24.04 · All systems operational</p>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="#top"><i></i>Frank Hamons</a>
+    <nav aria-label="Sections">
+      <a href="#running">What's running</a>
+      <a href="#build">Build log</a>
+      <a href="#security">Security</a>
+      <a href="#specs">Specs</a>
+      <a href="#contact">Contact</a>
+    </nav>
   </div>
-</footer>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>A spare laptop that runs my house and talks back.</h1>
+      <p>I turned an old Vivobook into a home server for our photos, movies, music and documents. Then I built HANK, a voice AI that watches the server, fixes what it safely can, and asks me before it touches anything bigger. Every page and every line of the dashboard is hand-written. No framework, no template.</p>
+      <div class="who">
+        <a class="btn" href="#running">See what's running</a>
+        <a class="btn ghost" href="https://github.com/frankhamons/homeserver-portfolio">Source on GitHub</a>
+      </div>
+    </div>
+
+    <div class="console">
+      <div class="orb" id="orb" aria-hidden="true">
+        <div class="ring r2"></div><div class="ring r3"></div><div class="ring r1"></div>
+        <div class="core"></div>
+      </div>
+      <div class="chat" aria-live="polite">
+        <div class="you"><b>Frank</b><span id="q"></span></div>
+        <div class="hank"><b>HANK</b><span id="a"></span><span class="caret" id="caret"></span></div>
+      </div>
+      <div class="prompts" role="group" aria-label="Ask HANK">
+        <button type="button" data-i="0" aria-pressed="true">Status report</button>
+        <button type="button" data-i="1" aria-pressed="false">Anything need updating?</button>
+        <button type="button" data-i="2" aria-pressed="false">Scan this receipt</button>
+        <button type="button" data-i="3" aria-pressed="false">Pull up the wedding photos</button>
+      </div>
+      <p class="note">Sample exchanges, written for this page in HANK's voice.</p>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <div><strong>11</strong>Docker services</div>
+    <div><strong>5,500+</strong>photos in Immich</div>
+    <div><strong>710</strong>songs streaming</div>
+    <div><strong>4 TB</strong>media drive</div>
+    <div><strong>0</strong>ports open to the internet</div>
+  </div>
+</div>
+
+<section id="running">
+  <div class="wrap">
+    <h2>What's running</h2>
+    <p class="lede">Everything lives on one box at 192.168.1.130. From outside the house it's only reachable through Tailscale, over HTTPS.</p>
+
+    <div class="rack">
+      <div class="unit hank"><span class="led"></span><h3>HANK 2.0</h3><span class="port">Hermes</span><p>Voice AI command center. An orb-centered HUD for desktop and phone, driven by a sandboxed Hermes Agent with Gemini Flash-Lite as its brain.</p></div>
+      <div class="unit"><span class="led"></span><h3>HANK dashboard</h3><span class="port">:3002</span><p>The original hand-built dashboard: live stats, devices, security panel, music player, print and scan. Still running next to 2.0.</p></div>
+      <div class="unit"><span class="led"></span><h3>Plex</h3><span class="port">:32400</span><p>Movies and TV, with Intel Quick Sync hardware transcoding passed into the container.</p></div>
+      <div class="unit"><span class="led"></span><h3>Immich</h3><span class="port">:2283</span><p>Photo library, v3, with a separate account and library for each person in the house.</p></div>
+      <div class="unit"><span class="led"></span><h3>Navidrome</h3><span class="port">:4533</span><p>Music streaming for outside apps. The dashboard has its own player too.</p></div>
+      <div class="unit"><span class="led"></span><h3>Pi-hole</h3><span class="port">:53</span><p>DNS for the house. Blocks ad and tracker domains and shows what each device phones home to.</p></div>
+      <div class="unit"><span class="led"></span><h3>Filebrowser</h3><span class="port">:3003</span><p>Web file manager for the 4 TB drive, served over HTTPS.</p></div>
+      <div class="unit"><span class="led"></span><h3>Stirling-PDF</h3><span class="port">:3004</span><p>Merge, split and convert PDFs without sending them anywhere.</p></div>
+      <div class="unit"><span class="led"></span><h3>Edge-TTS voice</h3><span class="port">:5002</span><p>HANK's voice, streamed sentence by sentence so replies start right away.</p></div>
+      <div class="unit"><span class="led red"></span><h3>ntfy</h3><span class="port">:8090</span><p>Push alerts to my phone: hot CPU, full disks, containers down, SSH bans, stale images.</p></div>
+    </div>
+    <div class="rack-foot"><span>Ubuntu 24.04 on an ASUS Vivobook X1605ZA</span><span>Red light means it's the one that wakes me up.</span></div>
+  </div>
+</section>
+
+<section id="build" style="background:var(--royal)">
+  <div class="wrap">
+    <h2>Build log</h2>
+    <p class="lede">Twelve phases, in the order they happened. Still going.</p>
+
+    <ol class="log">
+      <li><span class="num">01</span><div><h3>A clean server on repurposed hardware</h3><p>Wiped the laptop down to Ubuntu 24.04, freed about 290 GB by stripping the desktop, snaps and old backups, installed Docker CE from the official repo, mounted the 4 TB drive, and put the whole thing behind Tailscale instead of opening ports.</p><div class="tags"><span>Ubuntu</span><span>Docker CE</span><span>Tailscale</span><span>fstab</span></div></div></li>
+      <li><span class="num">02</span><div><h3>A dashboard written from scratch</h3><p>A Node.js/Express backend that reads the system directly, and a frontend in plain HTML, CSS and JavaScript. Runs as a systemd service over HTTPS with a Tailscale certificate.</p><div class="tags"><span>Node.js</span><span>Express</span><span>Vanilla JS</span><span>systemd</span></div></div></li>
+      <li><span class="num">03</span><div><h3>Photos, movies and music</h3><p>Immich with a separate library per person, later rebuilt cleanly on v3 with the VectorChord migration and date fixes for photos that only had dates in their filenames. Plex got real hardware transcoding by passing the Iris Xe GPU into the container, checked in the transcoder logs, not just the settings page. Plus a hand-built player for the 710-song library.</p><div class="tags"><span>Immich</span><span>Plex</span><span>Quick Sync</span><span>Navidrome</span></div></div></li>
+      <li><span class="num">04</span><div><h3>Real printing and scanning</h3><p>A document manager with thumbnails and previews, and a Print/Scan page that drives a physical network printer: flatbed scans with DPI and color controls over eSCL, CUPS printing with Word-to-PDF conversion, ink levels, and phone-camera scanning. Started on an Epson WF-2950, now an HP.</p><div class="tags"><span>SANE</span><span>CUPS</span><span>ImageMagick</span><span>Ghostscript</span></div></div></li>
+      <li><span class="num">05</span><div><h3>HANK, the first assistant</h3><p>Chat and voice in the dashboard on Groq, switching between Llama 3.3 70B for conversation and Qwen3 32B for technical questions. Web search, long-term memory, and photo search across both Immich libraries.</p><div class="tags"><span>Groq</span><span>Edge-TTS</span><span>Web Speech API</span><span>Tavily</span></div></div></li>
+      <li><span class="num">06</span><div><h3>Monitoring and alerts</h3><p>A background monitor every 60 seconds for CPU temperature (85, 90 and 95 °C tiers), RAM, disk and container health, pushing to my phone through ntfy. An arp-scan device list with names I can edit, and a panel tracking failed SSH logins.</p><div class="tags"><span>ntfy</span><span>arp-scan</span><span>auth.log</span></div></div></li>
+      <li><span class="num">07</span><div><h3>Backups, the hard way</h3><p>After losing the whole frontend (below), I built versioned tar.gz backups of every config, the systemd unit and the sudoers rules, with a one-command restore.</p><div class="tags"><span>Disaster recovery</span><span>tar.gz</span></div></div></li>
+      <li><span class="num">08</span><div><h3>A security audit of my own code</h3><p>Fixed nine bugs, including path traversal in the file APIs, command injection in PDF thumbnailing, a broken confirm step on container commands, silent overwrites on file moves, and the assistant inventing status numbers. Also fixed Docker starting before the drive mounted, with a systemd drop-in verified by a reboot.</p><div class="tags"><span>Code review</span><span>Input validation</span><span>systemd</span></div></div></li>
+      <li><span class="num">09</span><div><h3>Containers that keep themselves current</h3><p>A daily check for stale images sends one summary. In chat, HANK lists what's behind and waits for a yes, then updates each container, checks it came back healthy, and reports. Immich stays manual on purpose.</p><div class="tags"><span>Docker</span><span>Human in the loop</span></div></div></li>
+      <li class="big"><span class="num">10</span><div><h3>HANK 2.0, built from zero</h3><p>A new orb-centered command center on a sandboxed Hermes Agent with Gemini Flash-Lite. Say "Hank" and talk hands-free. It gives a morning briefing from my calendar, weather and server health, skips anything with nothing new, alerts me when calendar items come due, and answers on Telegram when I'm out. Scan a page with my phone and it reads it on the server and files it as a receipt, pay stub, W-2 or important document. Only API keys and settings carried over from version one, so nothing else went down during the switch.</p><div class="tags"><span>Hermes Agent</span><span>Gemini Flash-Lite</span><span>Wake word</span><span>Telegram</span><span>Local OCR</span></div></div></li>
+      <li><span class="num">11</span><div><h3>A support agent that learns</h3><p>Watches CPU temperature, RAM, disk, containers and Tailscale connectivity to catch problems early. When something new comes up it asks me how to handle it, and over time it learns which issues it can fix on its own from a list of safe actions. A network interface reset always asks first.</p><div class="tags"><span>Monitoring</span><span>Approval gates</span></div></div></li>
+      <li><span class="num">12</span><div><h3>Pi-hole for the whole house</h3><p>Pi-hole v6 in its own compose project. Freed port 53 by turning off systemd-resolved's stub listener, moved the admin page to 8081, and pointed the TV at it. Its telemetry now shows up in the logs.</p><div class="tags"><span>Pi-hole v6</span><span>DNS</span></div></div></li>
+    </ol>
+
+    <div class="incident">
+      <div class="zero">0 B<small>index.html after the crash</small></div>
+      <div>
+        <h3>The day the dashboard disappeared</h3>
+        <p>A Python script hit a UnicodeEncodeError partway through writing the frontend and left the file empty. I rebuilt it from code fragments and screenshots. Then I made sure it couldn't happen again: versioned backups, a numbered backup before every patch, and a syntax check before every restart.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap">
+    <h2>Defense in layers</h2>
+    <p class="lede">I'm working toward a career in penetration testing, so I built this the way I'd want to attack it: assume each layer fails and make sure the next one holds.</p>
+    <div class="layers">
+      <div class="ring-stack" aria-hidden="true">
+        <div class="l1"><span>The internet</span></div>
+        <div class="l2"><span>Tailscale only</span></div>
+        <div class="l3"><span>UFW + Fail2Ban</span></div>
+        <div class="l4"><span>SSH keys, HTTPS</span></div>
+        <div class="l5"><span>Approval gates</span></div>
+        <div class="heart">The<br>server</div>
+      </div>
+      <ul class="defenses">
+        <li><h3>Nothing to find from outside</h3><p>No port forwarding on the router. The dashboards and services are only reachable over Tailscale's encrypted mesh or the home LAN.</p></li>
+        <li><h3>Firewall and ban list</h3><p>UFW denies incoming by default. Fail2Ban bans an IP for 24 hours after 3 failed SSH attempts in 10 minutes, then looks it up and pings my phone.</p></li>
+        <li><h3>Keys, not passwords</h3><p>SSH accepts ED25519 keys only. The dashboard is HTTPS-only with a Tailscale-issued certificate.</p></li>
+        <li><h3>Validated inputs</h3><p>Every file API checks that a path stays inside its allowed folder. Network scanning runs through a sudoers rule scoped to arp-scan alone.</p></li>
+        <li><h3>AI that asks first</h3><p>HANK's agents can only take actions from an allow-list. Updates and riskier fixes wait for my yes.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="specs" style="background:var(--royal)">
+  <div class="wrap">
+    <h2>Under the hood</h2>
+    <p class="lede">A consumer laptop doing a server's job. No dedicated GPU, so everything is chosen to run lean.</p>
+    <div class="specs">
+      <div class="tag-card">
+        <h3>ASUS Vivobook X1605ZA</h3>
+        <dl>
+          <dt>CPU</dt><dd>Intel i7-1255U, 10 cores</dd>
+          <dt>GPU</dt><dd>Intel Iris Xe (Quick Sync)</dd>
+          <dt>RAM</dt><dd>16 GB DDR4</dd>
+          <dt>System</dt><dd>512 GB NVMe</dd>
+          <dt>Media</dt><dd>4 TB Seagate, exFAT</dd>
+          <dt>OS</dt><dd>Ubuntu 24.04</dd>
+          <dt>Network</dt><dd>USB Ethernet, AT&amp;T Fiber, Tailscale</dd>
+        </dl>
+      </div>
+      <div class="stack-list">
+        <span><b>Backend</b>Node.js + Express</span>
+        <span><b>Frontend</b>Vanilla HTML, CSS, JS</span>
+        <span><b>Agent</b>Hermes</span>
+        <span><b>Models</b>Gemini Flash-Lite, Llama 3.3 70B, Qwen3 32B</span>
+        <span><b>Voice</b>Edge-TTS</span>
+        <span><b>Containers</b>Docker Compose</span>
+        <span><b>Photos</b>Immich</span>
+        <span><b>Media</b>Plex</span>
+        <span><b>Music</b>Navidrome</span>
+        <span><b>DNS</b>Pi-hole</span>
+        <span><b>Alerts</b>ntfy</span>
+        <span><b>Chat</b>Telegram bot</span>
+        <span><b>Calendar</b>Google Calendar</span>
+        <span><b>Print/scan</b>CUPS, SANE</span>
+        <span><b>Security</b>UFW, Fail2Ban</span>
+        <span><b>Services</b>systemd</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>I build things I can take apart.</h2>
+    <p class="lede">Frank Hamons, Marysville, California. Home lab builder, former computer repair tech, and studying for a career in penetration testing.</p>
+    <div class="row">
+      <a class="btn" href="mailto:Hamons8@hotmail.com">Email me</a>
+      <a class="btn ghost" href="https://github.com/frankhamons">GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Built by hand by Frank Hamons, 2026.</div></footer>
 
 <script>
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
-    if (entry.isIntersecting) {
-      setTimeout(() => {
-        entry.target.classList.add('visible');
-      }, i * 100);
-    }
-  });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.timeline-item').forEach(el => observer.observe(el));
-
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    e.preventDefault();
-    const target = document.querySelector(a.getAttribute('href'));
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-});
-
-const counters = document.querySelectorAll('.stat .num');
-const countObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const el = entry.target;
-      const target = el.textContent;
-      const num = parseInt(target);
-      if (!isNaN(num) && num > 0) {
-        let start = 0;
-        const duration = 1500;
-        const step = (timestamp) => {
-          if (!start) start = timestamp;
-          const progress = Math.min((timestamp - start) / duration, 1);
-          el.textContent = Math.floor(progress * num) + (target.includes('+') ? '+' : '') + (target.includes('%') ? '%' : '');
-          if (progress < 1) requestAnimationFrame(step);
-          else el.textContent = target;
-        };
-        requestAnimationFrame(step);
-      }
-      countObserver.unobserve(el);
-    }
-  });
-}, { threshold: 0.5 });
-
-counters.forEach(c => countObserver.observe(c));
+(function(){
+  var convo=[
+    ["Hank, status report.","Sir, all eleven containers are up, the 4 TB drive is mounted, and Pi-hole is answering DNS for the house. Nothing needs your attention."],
+    ["Anything need updating?","Sir, a few containers have newer images. Say yes and I'll update them one at a time and check that each one comes back healthy."],
+    ["Scan this receipt.","Got it, sir. I read it here on the server and filed it under Receipts. Nothing left the house."],
+    ["Pull up the wedding photos.","Sir, pulling the wedding photos from Immich now."]
+  ];
+  var q=document.getElementById('q'),a=document.getElementById('a'),orb=document.getElementById('orb'),caret=document.getElementById('caret');
+  var btns=document.querySelectorAll('.prompts button');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timer=null;
+  function say(i){
+    clearInterval(timer);
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.i==i?'true':'false')});
+    q.textContent=convo[i][0];
+    var text=convo[i][1];
+    if(reduce){a.textContent=text;return;}
+    a.textContent='';orb.classList.add('speaking');caret.style.display='inline-block';
+    var n=0;
+    timer=setInterval(function(){
+      n++;a.textContent=text.slice(0,n);
+      if(n>=text.length){clearInterval(timer);orb.classList.remove('speaking');}
+    },28);
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){say(+b.dataset.i)})});
+  setTimeout(function(){say(0)},reduce?0:700);
+})();
 </script>
 </body>
 </html>
