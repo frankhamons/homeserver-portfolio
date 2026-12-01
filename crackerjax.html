@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRACKERJAX — An AI pentest mentor, by Frank Hamons</title>
+<meta name="description" content="A case study: CRACKERJAX, a custom AI mentor that teaches ethical hacking step by step in a lab. Built by Frank Hamons. The tool itself is not public.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#07140D;      /* near-black, green-shifted */
+  --royal:#0B1F14;
+  --panel:#102B1C;
+  --line:#1F5137;
+  --term:#39FF8A;       /* CRT phosphor green */
+  --termdim:#2BA866;
+  --amber:#FFB000;      /* caution / authorization */
+  --ice:#E8F4EC;
+  --mist:#8FBBA2;
+  --display:'Chakra Petch',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --measure:68ch;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ice);font:400 1.0625rem/1.65 var(--body);overflow-x:hidden}
+a{color:var(--term);text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--term);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.06;letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,4.2vw,3rem);margin-bottom:.4em}
+.lede{color:var(--mist);max-width:var(--measure);font-size:1.12rem;margin-bottom:2.4rem}
+section{padding:100px 0}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:rgba(7,20,13,.85);backdrop-filter:blur(10px);border-bottom:1px solid rgba(31,81,55,.7)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.mark{font-family:var(--mono);font-weight:600;font-size:1rem;color:var(--ice);text-decoration:none;display:flex;align-items:center;gap:10px}
+.mark i{width:11px;height:11px;border-radius:2px;background:var(--term);box-shadow:0 0 12px var(--term)}
+.bar nav{display:flex;gap:24px}
+.bar nav a{color:var(--mist);text-decoration:none;font-family:var(--display);font-weight:600;font-size:.95rem}
+.bar nav a:hover{color:var(--ice)}
+.bar nav a.back{color:var(--term)}
+
+/* hero */
+.hero{padding:66px 0 80px;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(to bottom,rgba(57,255,138,.035) 0 2px,transparent 2px 4px);
+  pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center;position:relative}
+.kicker{font-family:var(--mono);color:var(--termdim);font-size:.9rem;margin-bottom:18px}
+.hero h1{font-size:clamp(2.5rem,5.4vw,4.3rem);margin-bottom:22px}
+.hero h1 b{color:var(--term);text-shadow:0 0 22px rgba(57,255,138,.4)}
+.hero p{color:var(--mist);font-size:1.13rem;max-width:34em;margin-bottom:28px}
+.btn{display:inline-block;font-family:var(--display);font-weight:600;font-size:1rem;padding:12px 20px;border-radius:8px;text-decoration:none;border:2px solid var(--term);background:var(--term);color:var(--night)}
+.btn:hover{background:transparent;color:var(--term)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ice)}
+.btn.ghost:hover{border-color:var(--ice)}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* CRT console */
+.crt{background:#05100A;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 0 50px rgba(57,255,138,.12) inset,0 20px 60px rgba(0,0,0,.5)}
+.crt .top{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0A1B12;border-bottom:1px solid var(--line)}
+.crt .top i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.crt .top i.on{background:var(--term);box-shadow:0 0 8px var(--term)}
+.crt .top span{font-family:var(--mono);font-size:.78rem;color:var(--mist);margin-left:6px}
+.crt .screen{padding:22px;font-family:var(--mono);font-size:.92rem;line-height:1.85;min-height:300px}
+.crt .u{color:var(--ice)}
+.crt .u::before{content:"you@lab:~$ ";color:var(--termdim)}
+.crt .sys{color:var(--mist)}
+.crt .coach{color:var(--term)}
+.crt .coach::before{content:"mentor> ";color:var(--termdim);font-weight:600}
+.crt .caret{display:inline-block;width:.55em;height:1.05em;background:var(--term);vertical-align:-.15em;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* notice banner */
+.notice{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--royal)}
+.notice .wrap{display:flex;gap:18px;align-items:flex-start;padding:22px 28px}
+.notice .lock{font-size:1.4rem;line-height:1.3;color:var(--amber)}
+.notice p{color:var(--ice);max-width:88ch}
+.notice b{color:var(--amber)}
+
+/* the why / idea */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.split p{color:var(--mist);margin-bottom:1rem}
+.split p:last-child{margin-bottom:0}
+.pull{font-family:var(--display);font-weight:600;font-size:1.5rem;line-height:1.35;color:var(--ice);border-left:3px solid var(--term);padding-left:22px}
+
+/* kill chain */
+.chain{list-style:none;counter-reset:step}
+.chain li{display:grid;grid-template-columns:62px 190px 1fr;gap:24px;align-items:baseline;padding:26px 0;border-top:1px solid var(--line)}
+.chain li:last-child{border-bottom:1px solid var(--line)}
+.chain .n{font-family:var(--mono);font-weight:600;color:var(--termdim);font-size:1.05rem}
+.chain h3{font-size:1.25rem}
+.chain p{color:var(--mist);max-width:60ch}
+.chain li.safe h3{color:var(--amber)}
+.chain li.safe .n{color:var(--amber)}
+
+/* engineering grid */
+.eng{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.eng div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px}
+.eng h3{font-size:1.08rem;margin-bottom:7px}
+.eng p{color:var(--mist);font-size:.96rem}
+.eng .k{font-family:var(--mono);color:var(--term);font-size:.82rem;display:block;margin-bottom:12px}
+
+/* guardrails */
+.guard{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.guard div{border:1px solid var(--line);border-radius:10px;padding:24px 26px;background:var(--royal)}
+.guard h3{font-size:1.15rem;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.guard h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--term);box-shadow:0 0 8px var(--term)}
+.guard p{color:var(--mist);font-size:.99rem}
+
+.stacklist{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.stacklist span{font-family:var(--mono);font-size:.86rem;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 13px;color:var(--mist)}
+.stacklist span b{color:var(--term);font-weight:600}
+
+/* close */
+.close{border-top:1px solid var(--line)}
+.close h2{max-width:16em}
+footer{color:var(--mist);font-size:.88rem;padding:28px 0 48px;border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .hero .wrap,.split,.guard{grid-template-columns:1fr}
+  .crt{order:-1}
+  .eng{grid-template-columns:1fr}
+  .chain li{grid-template-columns:40px 1fr;gap:6px 16px}
+  .chain li .n{grid-row:1}
+  .chain li h3{grid-column:2}
+  .chain li p{grid-column:1 / -1}
+  .bar nav a:not(.back){display:none}
+  section{padding:72px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="index.html"><i></i>CRACKERJAX</a>
+    <nav aria-label="Sections">
+      <a href="#idea">The idea</a>
+      <a href="#chain">What it teaches</a>
+      <a href="#build">How it's built</a>
+      <a href="#safe">Guardrails</a>
+      <a class="back" href="index.html">← Home server</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">// a learning project · not published</p>
+      <h1>I built an AI that teaches me to <b>hack</b>, the right way.</h1>
+      <p>CRACKERJAX is a mentor, not a weapon. It boots into a Kali lab and walks a beginner through a real security assessment one step at a time: which tool to reach for, how to run it, and what the output actually means, in plain English. I'm building it to learn penetration testing properly, against targets I'm allowed to touch.</p>
+      <div class="row">
+        <a class="btn" href="#idea">How it works</a>
+        <a class="btn ghost" href="index.html">See the home server</a>
+      </div>
+    </div>
+
+    <div class="crt" aria-hidden="true">
+      <div class="top"><i class="on"></i><i></i><i></i><span>crackerjax — mentor session</span></div>
+      <div class="screen">
+        <div class="u">scan the lab box</div>
+        <div class="sys">SCOPE: 192.168.1.130 (in scope) · VPN: up</div>
+        <div class="sys">running recon…</div>
+        <div class="coach">Good call starting with recon. I found a few open ports. 3002 and 3003 are web services. Before we touch them, let me explain what each one is likely doing, and why we never scan anything that isn't on our list.</div>
+        <div class="u"><span class="caret"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="notice">
+  <div class="wrap">
+    <span class="lock">🔒</span>
+    <p><b>The toolkit itself isn't public, and won't be.</b> This page describes what I built and what it taught me. The code stays private, it only ever runs in my own lab, and it's pointed only at machines I own or at consent-based training ranges like Hack The Box and TryHackMe.</p>
+  </div>
+</div>
+
+<section id="idea">
+  <div class="wrap">
+    <h2>The idea</h2>
+    <p class="lede">Most security tools assume you already know what you're doing. I wanted the opposite: a tool that assumes you're learning, and teaches as you go.</p>
+    <div class="split">
+      <div>
+        <p>Working toward a career in penetration testing, I kept hitting the same wall. The tools are powerful, but they don't explain themselves. You run a command, get a wall of output, and you're left to guess what matters.</p>
+        <p>So I built the thing I wished I'd had: an assistant that sits beside you like an experienced pentester would. It suggests the next move, shows you how to make it, then reads the results back in beginner terms, grounded only in what the scan actually found, so it can't make things up.</p>
+        <p>The name is a nod to CRACKERJAX, a Commodore 64 disk utility from decades ago. This one's a little more ambitious.</p>
+      </div>
+      <p class="pull">It teaches the method, not just the keystrokes, so I understand why each step comes next.</p>
+    </div>
+  </div>
+</section>
+
+<section id="chain" style="background:var(--royal)">
+  <div class="wrap">
+    <h2>What it teaches</h2>
+    <p class="lede">It follows the same shape as a real engagement. Every stage is coached, and nothing starts until the target is confirmed in scope.</p>
+    <ol class="chain">
+      <li><span class="n">01</span><h3>Reconnaissance &amp; OSINT</h3><p>Start with what's visible from the outside. The mentor explains passive lookups and public data gathering, and why going quiet first is good practice.</p></li>
+      <li><span class="n">02</span><h3>Scanning &amp; enumeration</h3><p>Map the target's open services and figure out what they are. It runs tiered scans and turns the raw results into a clear picture of what's running.</p></li>
+      <li><span class="n">03</span><h3>Finding a way in</h3><p>Cross the findings against known-vulnerability data to see what's actually worth trying, and understand why, rather than throwing exploits at a wall.</p></li>
+      <li><span class="n">04</span><h3>Pivoting</h3><p>Once you're in, how one foothold leads to the next. Taught entirely inside the lab, where there's nothing real to break.</p></li>
+      <li><span class="n">05</span><h3>Control</h3><p>How an attacker maintains access, and just as importantly, what that looks like to a defender watching the network.</p></li>
+      <li class="safe"><span class="n">06</span><h3>Cleanup &amp; footprint report</h3><p>My favorite part, and the one that separates a professional from a vandal. Instead of destroying logs, it tracks every artifact a test introduced and walks you through undoing it, then reports what a defender's tools would have seen. On an authorized test, you document, you don't shred.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <h2>How it's built</h2>
+    <p class="lede">A hand-built Python app on Kali, with a local AI brain so it runs without sending my work to anyone.</p>
+    <div class="eng">
+      <div><span class="k">the brain</span><h3>Coaching that stays grounded</h3><p>A local language model gives the step-by-step guidance offline by default, and can swap in a cloud model when I want. A grounding layer keeps its advice tied to real findings, so it won't invent a vulnerability that isn't there.</p></div>
+      <div><span class="k">the core</span><h3>Safe by construction</h3><p>Findings and notes are saved atomically so a crash can't corrupt them, locked down to my user, and the whole engagement reloads exactly where I left off.</p></div>
+      <div><span class="k">the face</span><h3>A green CRT command deck</h3><p>An old-school phosphor-green HUD with panels for recon, credentials, vulnerabilities and shared intel, and a live coach console. It looks like the terminal I grew up wanting.</p></div>
+    </div>
+    <div class="stacklist">
+      <span><b>OS</b> Kali Linux</span>
+      <span><b>App</b> Python</span>
+      <span><b>AI</b> local model, pluggable</span>
+      <span><b>UI</b> hand-built HUD</span>
+      <span><b>Privacy</b> VPN-gated</span>
+      <span><b>Storage</b> local, encrypted perms</span>
+    </div>
+  </div>
+</section>
+
+<section id="safe" style="background:var(--royal)">
+  <div class="wrap">
+    <h2>The guardrails are the point</h2>
+    <p class="lede">A tool like this is only responsible if it can't be pointed somewhere it shouldn't be. So that came first, not last.</p>
+    <div class="guard">
+      <div><h3><span class="dot"></span>Scope is the real lock</h3><p>Every target is checked against a list of what I'm allowed to test, and the check fails closed: if it can't confirm a target is in scope, it refuses. No list, no scan.</p></div>
+      <div><h3><span class="dot"></span>Authorized targets only</h3><p>It runs against my own home server and consent-based training ranges like Hack The Box and TryHackMe. Never anyone else's systems.</p></div>
+      <div><h3><span class="dot"></span>Private by design</h3><p>The AI coaching runs locally, the data never leaves the machine, and network activity is routed through a VPN I control.</p></div>
+      <div><h3><span class="dot"></span>Document, don't destroy</h3><p>The end-of-test phase is built to clean up and report, the way a real engagement works, not to cover tracks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="close" id="close">
+  <div class="wrap">
+    <h2>Learning offense to understand defense.</h2>
+    <p class="lede">CRACKERJAX is how I'm teaching myself penetration testing from the ground up, one coached step at a time, inside a lab where it's safe to get it wrong. Frank Hamons, Marysville, California.</p>
+    <div class="row">
+      <a class="btn" href="index.html">Back to the home server</a>
+      <a class="btn ghost" href="mailto:Hamons8@hotmail.com">Email me</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Built by hand by Frank Hamons, 2026. The CRACKERJAX toolkit is a private learning project and is not distributed.</div></footer>
+
+</body>
+</html>
